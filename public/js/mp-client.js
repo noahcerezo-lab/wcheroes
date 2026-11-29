@@ -371,18 +371,22 @@
 
     // ---------- input ----------
     function readMove() {
-        let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
-        let y = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+        let x = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        let y = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
         if (!x && !y) { x = touch.x; y = touch.y }
         return SIM.normalizeMove(x, y);
     }
+    let keyboardTapAim=null;
+    function arrowAim(){const x=Number(!!keys.arrowright)-Number(!!keys.arrowleft),y=Number(!!keys.arrowdown)-Number(!!keys.arrowup);return x||y?SIM.dir8Of(x,y):null;}
     function tickInput() {
         if (!socket.connected || !room || room.phase !== 'battle' || !world || myHeroIndex(world) < 0) return;
         const move = readMove();
-        const attack = !!(keys[' '] || touch.attack || tapped.attack), special = !!(keys.q || touch.special || tapped.special);
+        const directional=arrowAim()??keyboardTapAim;
+        const attack = !!(keys[' '] || touch.attack || tapped.attack || directional!==null), special = !!(keys.q || touch.special || tapped.special);
         tapped.attack = tapped.special = false;
         seq++;
-        socket.emit('player:input', { seq, x: move.x, y: move.y, attack, special, aim: attack && (touch.attack || !keys[' ']) ? attackAim : null });
+        socket.emit('player:input', { seq, x: move.x, y: move.y, attack, special, aim: attack ? (directional ?? attackAim) : null });
+        keyboardTapAim=null;
         if(!touch.attack)attackAim=null;
         if (predictionOn && predicted) {
             pending.push({ seq, move });
@@ -395,11 +399,12 @@
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
         keys[e.key.toLowerCase()] = true;
         if (e.key === ' ') tapped.attack = true;
+        if(e.key.startsWith('Arrow')&&document.body.classList.contains('in-battle')) keyboardTapAim=arrowAim();
         if (e.key.toLowerCase() === 'q') tapped.special = true;
         if (e.key.startsWith('Arrow') || (e.key === ' ' && document.body.classList.contains('in-battle'))) e.preventDefault();
     });
     addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false });
-    addEventListener('blur', () => { for (const k in keys) keys[k] = false; resetJoy(); touch.attack = touch.special = false });
+    addEventListener('blur', () => { for (const k in keys) keys[k] = false; keyboardTapAim=null; resetJoy(); touch.attack = touch.special = false });
 
     // iOS Safari can lose pointer capture when the finger crosses an overlay,
     // the browser toolbar appears, or the page changes visibility. Always
