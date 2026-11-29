@@ -287,8 +287,30 @@
     }
     $('retry-go').onclick=()=>socket.emit('battle:retry',{},a=>{if(!a?.ok)note(a?.error||'Retry failed')});
     $('retry-exit').onclick=()=>{const b=[...document.querySelectorAll('button')].find(b=>b!==$('retry-exit')&&b.textContent.toLowerCase().includes('return to lobby'));if(b)b.click();};
-    socket.on('battle:start', w => { renderRetry(null); renderLoot(null); resetJoy(); resetAttack(); renderFusion(null); world = w; arena.reset(); arena.push(w); resetPrediction(); reconcile(w); show('battle') });
-    socket.on('battle:state', w => { world = w; renderRetry(w); renderLoot(w); trackDojo(w); reconcile(w); arena.push(w); renderEvolution(w); renderFusion(w); renderField(w); renderVirtues(w) });
+    socket.on('battle:start', w => { renderSpecialCooldown(null); renderRetry(null); renderLoot(null); resetJoy(); resetAttack(); renderFusion(null); world = w; arena.reset(); arena.push(w); resetPrediction(); reconcile(w); show('battle') });
+    // Keep the authoritative special cooldown visible on the touch control.
+    const specialButton = $('special-touch');
+    const specialStyle = document.createElement('style');
+    specialStyle.textContent = '#special-touch{position:relative;isolation:isolate} #special-touch .special-charge{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(#d7c5ff var(--charge,100%),#51476566 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0)} #special-touch .special-caption{display:block;font-size:9px;line-height:1.2;margin-top:3px;color:#e8dcff} body.in-battle #special-touch.recharging{filter:brightness(.72)} body.in-battle #special-touch.charged{box-shadow:0 0 15px #ad8dff88,inset 0 0 8px #b9a4ff55 !important} #special-touch.charge-pulse{animation:special-ready-pulse .45s ease-out} @keyframes special-ready-pulse{50%{filter:brightness(1.6)}} @media(prefers-reduced-motion:reduce){#special-touch.charge-pulse{animation:none}}';
+    document.head.appendChild(specialStyle);
+    specialButton.innerHTML='<span class="special-charge" aria-hidden="true"></span>✦<br>SPECIAL<span class="special-caption">READY</span>';
+    const specialCaption = specialButton.querySelector('.special-caption');
+    let specialMax=0, specialPrevious=0;
+    function renderSpecialCooldown(w){
+        const h=w?.heroes?.find(h=>h.controller===myId());
+        const cd=Math.max(0,Number(h?.cd)||0);
+        if(!h){specialMax=0;specialPrevious=0;}
+        if(cd>0)specialMax=Math.max(specialMax,cd);
+        const charge=cd>0?Math.max(0,1-cd/Math.max(1,specialMax)):1;
+        specialButton.style.setProperty('--charge',(charge*100)+'%');
+        specialButton.classList.toggle('recharging',cd>0);
+        specialButton.classList.toggle('charged',cd===0);
+        specialButton.classList.toggle('charge-pulse',!!h&&cd===0&&specialPrevious>0);
+        specialCaption.textContent=cd>0?(cd/10).toFixed(1)+'s':'READY';
+        if(cd===0)specialMax=0;
+        specialPrevious=cd;
+    }
+    socket.on('battle:state', w => { world = w; renderSpecialCooldown(w); renderRetry(w); renderLoot(w); trackDojo(w); reconcile(w); arena.push(w); renderEvolution(w); renderFusion(w); renderField(w); renderVirtues(w) });
     socket.on('battle:end', e => {
         renderRetry(null); renderLoot(null); finishDojo(e); renderField(null); renderVirtues(null);
         resetJoy(); world = null; renderEvolution(null); renderFusion(null); arena.reset(); resetPrediction();
