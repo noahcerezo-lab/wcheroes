@@ -255,7 +255,7 @@ function damageHero(w, h, amount, by) {
     let d = amount * (1-lootBonus(h,'guard')) * (w.fieldEvent?.kind==='blood'?1.15:1) * damageTakenMul(h.stats) * Math.pow(.85,evo(h,'guard'));
     if (w.time < h.shieldUntil) d *= KITS.MARKIE.shieldMul;
     if (w.time < h.wardUntil) d *= RULES.wardMul;
-    if(by?.type===ENEMY_INDEX.voidEmperor) d=Math.max(d, h.maxHp*.18);
+    if(by?.type===ENEMY_INDEX.voidEmperor) d=Math.max(d, h.maxHp*(w.wave>=40?.144:.18));
     d = Math.max(1, Math.round(d));
     h.hp = Math.max(0, h.hp - d);
     const i = w.heroes.indexOf(h);
@@ -472,6 +472,8 @@ function spawnEnemy(w, typeIndex = pickEnemyType(w)) {
     const y = side === 3 ? ARENA.height + m : ARENA.minY + 20 + rng(w) * (ARENA.maxY - ARENA.minY - 20);
     const e = { id: w.nextEnemyId++, type: typeIndex, x, y, hp: Math.round(t.hp(w.wave) * RULES.difficultyMul * (typeIndex === ENEMY_INDEX.voidEmperor ? 3.75375 : 1)), max: Math.round(t.hp(w.wave) * RULES.difficultyMul * (typeIndex === ENEMY_INDEX.voidEmperor ? 3.75375 : 1)), speed: t.speed(w.wave) * RULES.moveSpeedMul * (typeIndex === ENEMY_INDEX.voidEmperor ? 1.75 : 1), dmg: Math.round(t.dmg(w.wave) * w.enemyDamageMul * RULES.difficultyMul * (typeIndex === ENEMY_INDEX.voidEmperor ? 3.0 : 1)), at: -1e9, windUntil: 0, strikeAt: -1e9, aim: null, kx: 0, ky: 0, stunUntil: 0, facing: -1, entered: false, tauntBy: -1, tauntUntil: 0 };
     if (typeIndex === ENEMY_INDEX.voidEmperor) {
+        // Late-game boss tuning: 20% less health, movement speed and damage from wave 40.
+        if (w.wave >= 40) { e.max = Math.round(e.max * .8); e.hp = e.max; e.speed *= .8; e.dmg = Math.round(e.dmg * .8); }
         e.x = ARENA.width / 2; e.y = ARENA.minY + 55; e.entered = true;
         e.armor=Math.round(e.max*.18); e.entranceUntil = w.time + 1400; e.attackCount = 0; e.attackMode = 'slam';
         emit(w, { t: 'boss:enter', id: e.id, x: Math.round(e.x), y: Math.round(e.y), name: 'VOID EMPEROR' });
