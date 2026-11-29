@@ -27,7 +27,7 @@
     function show(id) {
         for (const key of ['entry', 'lobby', 'battle']) $(key).classList.toggle('hidden', key !== id);
         document.body.classList.toggle('in-battle', id === 'battle');
-        if (id === 'battle') $('notice').textContent = ''; else { renderEvolution(null); renderFusion(null); renderField(null); renderVirtues(null); }
+        if (id === 'battle') $('notice').textContent = ''; else { renderEvolution(null); renderFusion(null); renderField(null); renderVirtues(null); renderLoot(null); }
     }
     function note(msg, ms = 6500) {
         $('notice').textContent = msg;
@@ -257,15 +257,15 @@
     lootPanel.innerHTML='<div id="loot-rarity" style="font-weight:800;letter-spacing:1px"></div><strong id="loot-name"></strong><div id="loot-stat" style="color:#9de3aa;margin:2px 0"></div><div id="loot-current" style="color:#b8b9c3;font-size:10px"></div><div style="display:flex;gap:4px;margin-top:4px"><button id="loot-equip" style="flex:1;min-width:0;font-size:10px;padding:5px 2px;background:#d9b875;color:#20180f">EQUIP</button><button id="loot-salvage" style="flex:1;min-width:0;font-size:10px;padding:5px 2px">SALVAGE</button></div>';
     document.body.appendChild(lootPanel);
     const lootHud=document.createElement('div');
-    lootHud.style.cssText='display:none;position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:70;pointer-events:none;color:#eee;background:#151923bb;border-radius:5px;padding:3px 7px;font:10px system-ui';
+    lootHud.style.cssText='display:none;position:fixed;left:max(8px,env(safe-area-inset-left));top:max(100px,calc(env(safe-area-inset-top) + 100px));z-index:70;pointer-events:none;color:#eee;background:#151923bb;border-radius:5px;padding:3px 7px;font:10px system-ui;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     document.body.appendChild(lootHud);
     let activeLoot=null;
     const lootDesc=i=>i?'+'+i.value+'% '+({damage:'damage',haste:'attack cooldown reduction',guard:'damage reduction'}[i.stat]||i.stat):'No weapon equipped';
     function renderLoot(w){
         const h=w?.heroes?.find(h=>h.controller===myId()),o=h?.lootOffer;
         activeLoot=o||null;lootPanel.style.display=o&&!w.over&&!h.evolutionOffer?'block':'none';
-        lootHud.style.display=h&&!w.over?'block':'none';
-        if(h)lootHud.textContent=(h.equipment?h.equipment.name+' · '+lootDesc(h.equipment):'No equipment')+' | Salvage '+h.salvage;
+        lootHud.style.display=h&&!w.over&&(h.equipment||h.salvage>0)?'block':'none';
+        if(h){lootHud.textContent=(h.equipment?'⚔ '+h.equipment.name+' · ':'')+'◇ '+(h.salvage||0);lootHud.title=h.equipment?lootDesc(h.equipment):'Salvage';}
         if(!o)return;
         const c=['#d1d5db','#63a9ff','#bd80ff','#ffbd55','#fff0b0'][o.tier];
         $('loot-rarity').textContent=['COMMON','RARE','EPIC','LEGENDARY','DIVINE'][o.tier];$('loot-rarity').style.color=c;lootPanel.style.borderColor=c;
