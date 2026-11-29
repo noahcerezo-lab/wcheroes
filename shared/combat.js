@@ -256,6 +256,7 @@ function damageHero(w, h, amount, by) {
     if (w.time < h.shieldUntil) d *= KITS.MARKIE.shieldMul;
     if (w.time < h.wardUntil) d *= RULES.wardMul;
     if(by?.type===ENEMY_INDEX.voidEmperor) d=Math.max(d, h.maxHp*(w.wave>=40?.144:.18));
+    if (w.time < (h.wildheartDefenseUntil || 0)) d *= .7;
     d = Math.max(1, Math.round(d));
     h.hp = Math.max(0, h.hp - d);
     const i = w.heroes.indexOf(h);
@@ -432,7 +433,8 @@ function performSpecial(w, h) {
         // Her permanent companion is empowered for eight seconds; never creates a player slot.
         h.animalBoostUntil = w.time + 8000;
         for (const u of w.heroes) if (alive(u) && dist(u, h) < 145) {
-            healHero(w, u, 22, h);
+            healHero(w, u, 44, h);
+            u.wildheartDefenseUntil = Math.max(u.wildheartDefenseUntil || 0, w.time + 5000);
             u.buffUntil = Math.max(u.buffUntil || 0, w.time + 5000);
         }
         emit(w, { t: 'druidAwaken', h: i, kind: Math.min(3, Math.floor(((h.level || 1) - 1) / 10)), ms: 8000 });
@@ -832,8 +834,9 @@ function stepPassives(w) {
             }
         }
         if (h.state === 'downed') {
-            const helpers = w.heroes.filter(u => u !== h && alive(u) && dist(u, h) <= RULES.reviveRadius).length;
-            h.reviveMs = helpers ? h.reviveMs + TICK * Math.min(2, helpers) : Math.max(0, h.reviveMs - TICK / 2);
+            const helpers = w.heroes.filter(u => u !== h && alive(u) && dist(u, h) <= RULES.reviveRadius);
+            const reviveRate = Math.min(2, helpers.length) * (helpers.some(u => u.name === 'DONNA') ? 1.5 : 1);
+            h.reviveMs = helpers.length ? h.reviveMs + TICK * reviveRate : Math.max(0, h.reviveMs - TICK / 2);
             if (h.reviveMs >= RULES.reviveMs) {
                 h.state = 'alive';
                 h.hp = Math.round(h.maxHp * RULES.reviveHpFrac);
@@ -1002,7 +1005,7 @@ function snapshot(w) {
             hp: h.hp, maxHp: h.maxHp, state: h.state === 'alive' ? 0 : 1, rv: h.state === 'downed' ? Math.round(h.reviveMs / RULES.reviveMs * 100) : 0,
             awake: left(w, h.awakenUntil),
             comboHealHits: h.destinyComboHits || 0,
-            attackN: h.attackN, specialN: h.specialN, buff: w.time < h.buffUntil ? 1 : 0, shield: w.time < h.shieldUntil ? 1 : 0,
+            attackN: h.attackN, specialN: h.specialN, buff: w.time < h.buffUntil ? 1 : 0, shield: w.time < h.shieldUntil ? 1 : 0, wildheartDefense: Math.max(0, Math.ceil(((h.wildheartDefenseUntil || 0) - w.time) / 100)),
             cd: Math.max(0, Math.round((h.specialAt + RULES.specialCooldownMs - w.time) / 100)), // special cooldown, 0.1 s
             spd: moveSpeed(w, h), // effective move speed (HASTE) so client prediction matches the server exactly
             // power-up time left in 0.1 s (0 = off): FURY, HASTE, WARD, SQUAD SYNERGY
