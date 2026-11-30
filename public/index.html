@@ -844,7 +844,35 @@
         }
         body.in-battle #joystick.active,body.in-battle #actions button.pressed {opacity:1 !important;filter:brightness(1.22);}
         body.in-battle #attack-knob {background:radial-gradient(circle at 35% 25%,#fff1c6,#b48a4e) !important;box-shadow:0 2px 8px #0009;}
-    </style>
+    
+        /* ASCENSION: compact engraved-metal combat controls and unified interface */
+        body.in-battle {background:#090b11}
+        body.in-battle #joystick,body.in-battle #attack-touch,body.in-battle #special-touch {
+            isolation:isolate;position:relative;border:1px solid var(--rim,#b6a17c)!important;
+            background:radial-gradient(ellipse at 50% 28%,#45454c88 0%,#20252de8 48%,#0b0e15ee 78%)!important;
+            box-shadow:inset 0 0 0 3px #090c12,inset 0 0 0 5px #b6a17c35,0 3px 12px #0009!important;
+            opacity:.76!important;color:var(--rim,#d7c4a0)!important;
+            transition:opacity .12s,filter .12s;
+        }
+        body.in-battle #joystick {--rim:#a9b7c5}
+        body.in-battle #attack-touch {--rim:#e1bc78}
+        body.in-battle #special-touch {--rim:var(--hero-energy,#bca0ec)}
+        body.in-battle #joystick::before,body.in-battle #attack-touch::before {
+            content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none;
+            background:repeating-conic-gradient(from -2deg,var(--rim) 0deg 4deg,transparent 4deg 45deg);
+            mask:radial-gradient(transparent 66%,#000 68%,#000 74%,transparent 76%);
+            -webkit-mask:radial-gradient(transparent 66%,#000 68%,#000 74%,transparent 76%);
+            opacity:.7;z-index:-1;
+        }
+        body.in-battle #stick {background:radial-gradient(circle at 35% 25%,#8995a3,#3c4653 48%,#171d26 82%)!important;border:1px solid #b9c3ce!important;box-shadow:inset 0 0 0 3px #11172288,0 3px 7px #000b!important}
+        body.in-battle #attack-knob {background:radial-gradient(circle at 35% 25%,#f3d69b,#74552d 70%)!important;border:1px solid #f3d69b!important}
+        body.in-battle #joystick.active,body.in-battle #actions button.pressed {opacity:1!important;filter:brightness(1.3)}
+        body.in-battle #actions button {font-size:9px;letter-spacing:1px;font-weight:700}
+        body.in-battle #special-touch.charged {box-shadow:inset 0 0 0 3px #11141b,0 0 13px var(--hero-energy,#bca0ec)!important}
+        body.in-battle #special-touch .special-charge {background:conic-gradient(var(--hero-energy,#bca0ec) var(--charge,100%),#4c485366 0)!important}
+        body.in-battle .battle-head button {border:1px solid #77706488!important;border-radius:5px;background:#10141ddd!important;color:#d6c9af!important;letter-spacing:.5px}
+        @media(prefers-reduced-motion:reduce){body.in-battle #joystick,body.in-battle #actions button{transition:none}}
+</style>
 </head>
 
 <body>
