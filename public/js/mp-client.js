@@ -239,7 +239,7 @@
       setTimeout(()=>note('Dojo: +'+reward+' Honor · +'+reward+' '+run.hero+' mastery XP',10000),500);
     }
     const virtueHud=document.createElement('div');
-    virtueHud.style.cssText='display:none;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(290px,36vw);z-index:80;pointer-events:none;background:#16131de0;border:1px solid #65543b;border-radius:6px;padding:4px 7px;color:#f4e3bf;font:700 9px system-ui';
+    virtueHud.style.cssText='display:none;position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(290px,36vw);z-index:80;pointer-events:none;background:#10141cce;border:1px solid #85775b88;border-radius:5px;padding:3px 6px;color:#e0d5bf;font:600 8px system-ui;letter-spacing:.5px';
     const virtueKeys=['honor','loyalty','family','bravery'], virtueColors=['#e5bb63','#78aaff','#79d6a0','#ed8065'];
     virtueHud.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">'+virtueKeys.map((key,i)=>'<div style="text-align:center">'+key.toUpperCase()+'<div style="height:4px;background:#3a3340;border-radius:3px;overflow:hidden"><div id="virtue-'+key+'" style="height:100%;width:0%;background:'+virtueColors[i]+'"></div></div></div>').join('')+'</div><div id="virtue-surge" style="display:none;text-align:center;color:#ffe3a1;padding:3px"></div>';
     document.body.appendChild(virtueHud);
@@ -253,7 +253,7 @@
     // ---------- server events ----------
     socket.on('room:update', r => { room = r; render() });
     const lootPanel=document.createElement('div');
-    lootPanel.style.cssText='display:none;position:fixed;top:max(32px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:min(174px,28vw);z-index:85;background:#151923d9;border:1px solid #c4ab7b;border-radius:7px;padding:5px;color:#eee;text-align:left;font:10px system-ui;box-shadow:0 3px 9px #0005';
+    lootPanel.style.cssText='display:none;position:fixed;top:max(32px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:min(174px,28vw);z-index:85;background:#10141ce8;border:1px solid #c4ab7b;border-radius:5px;padding:5px;color:#eee;text-align:left;font:10px system-ui;box-shadow:0 3px 9px #0005';
     lootPanel.innerHTML='<div id="loot-rarity" style="font-weight:800;letter-spacing:1px"></div><strong id="loot-name"></strong><div id="loot-stat" style="color:#9de3aa;margin:2px 0"></div><div id="loot-current" style="color:#b8b9c3;font-size:10px"></div><div style="display:flex;gap:4px;margin-top:4px"><button id="loot-equip" style="flex:1;min-width:0;font-size:10px;padding:5px 2px;background:#d9b875;color:#20180f">EQUIP</button><button id="loot-salvage" style="flex:1;min-width:0;font-size:10px;padding:5px 2px">SALVAGE</button></div>';
     document.body.appendChild(lootPanel);
     const lootHud=document.createElement('div');
@@ -298,6 +298,8 @@
     let specialMax=0, specialPrevious=0;
     function renderSpecialCooldown(w){
         const h=w?.heroes?.find(h=>h.controller===myId());
+        const energy={NOAH:'#b99af5',DESTINY:'#f2d08b',MARKIE:'#f29b59',ESPIRIT:'#8ed4a2',SMITESH:'#81d5eb',DAVE:'#e88b9b',DONNA:'#a8d77e'};
+        specialButton.style.setProperty('--hero-energy',energy[h?.name]||'#bca0ec');
         const cd=Math.max(0,Number(h?.cd)||0);
         if(!h){specialMax=0;specialPrevious=0;}
         if(cd>0)specialMax=Math.max(specialMax,cd);
